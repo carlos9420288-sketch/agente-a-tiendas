@@ -53,7 +53,7 @@ async function generateMessage(nombreTienda, nicho) {
         "gemini-2.5-flash"
     ];
     
-    const prompt = `Genera un único mensaje corto de saludo para la tienda ${nombreTienda}, que vende ${nicho}. El concepto obligatorio es decir algo como: 'Hola, vi su anuncio' o 'Hola, vi sus anuncios y me parecieron interesantes'. IMPORTANTE: NO hagas ninguna pregunta sobre sus productos, NO finjas ser un cliente interesado en comprar y NO pidas información. Solo saluda de forma amistosa y natural mencionando que viste el anuncio. Sé conciso, varía el saludo y no uses comillas. Devuelve solo el mensaje generado.`;
+    const prompt = `Genera un único mensaje muy corto para la tienda ${nombreTienda}, que vende ${nicho}. El concepto obligatorio es decir que viste su anuncio y querías comentarles algo rápido. Ejemplo de estilo: 'Hola, vi sus anuncios y quería comentarles algo'. IMPORTANTE: NO preguntes por sus productos ni finjas ser un cliente. NO te despidas diciendo "pasaba a saludar" ni deseando "mucho éxito". Debes sonar como alguien que tiene un tema del que hablarles, dejando intriga para que respondan. Sé extremadamente natural, directo, varía el saludo y no uses comillas. Devuelve solo el mensaje.`;
 
     for (const modelName of modelos) {
         try {
