@@ -93,6 +93,8 @@ async function sendWhatsAppMessage(numero, mensaje) {
     }
 }
 
+let sleepTimeoutResolve = null;
+
 // Función auxiliar para delay aleatorio
 function sleepRandom() {
     let min, max;
@@ -114,7 +116,13 @@ function sleepRandom() {
 
     sendEventToClients({ type: 'log', message: `Esperando ${tiempoTexto} para el siguiente envío...` });
     
-    return new Promise(resolve => setTimeout(resolve, randomMs));
+    return new Promise(resolve => {
+        sleepTimeoutResolve = resolve;
+        setTimeout(() => {
+            sleepTimeoutResolve = null;
+            resolve();
+        }, randomMs);
+    });
 }
 
 // Endpoint SSE
@@ -160,6 +168,11 @@ app.get('/status', async (req, res) => {
 // Endpoint Kill Switch
 app.post('/stop', (req, res) => {
     killSwitch = true;
+    isRunning = false; // Permitir reiniciar la campaña inmediatamente
+    if (sleepTimeoutResolve) {
+        sleepTimeoutResolve(); // Despertar inmediatamente si estaba durmiendo
+        sleepTimeoutResolve = null;
+    }
     sendEventToClients({ type: 'error', message: '¡EMERGENCIA! Kill Switch activado. Deteniendo la campaña en curso.' });
     res.json({ message: 'Kill switch activado' });
 });
