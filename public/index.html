@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cold Outreach B2B - Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --success-hover: #059669;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --border: #334155;
+            --terminal-bg: #000000;
+            --terminal-text: #00ff00;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            background-color: rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .status-badge:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+        }
+
+        .status-dot.connected {
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+        
+        .status-dot.disconnected {
+            background-color: var(--danger);
+            box-shadow: 0 0 8px var(--danger);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text-color);
+            padding: 1rem;
+            font-family: monospace;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        button {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-start {
+            background-color: var(--success);
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.39);
+        }
+
+        .btn-start:hover {
+            background-color: var(--success-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-stop {
+            background-color: var(--danger);
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(239, 68, 68, 0.39);
+        }
+
+        .btn-stop:hover {
+            background-color: var(--danger-hover);
+            transform: translateY(-1px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .terminal-panel {
+            grid-column: 1 / -1;
+        }
+
+        .terminal {
+            background-color: var(--terminal-bg);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            border: 1px solid #333;
+        }
+
+        .log-line { margin-bottom: 0.25rem; }
+        .log-time { color: #888; margin-right: 0.5rem; }
+        .log-success { color: #4ade80; }
+        .log-error { color: #f87171; }
+        .log-info { color: #60a5fa; }
+        .log-default { color: var(--terminal-text); }
+
+        .terminal::-webkit-scrollbar { width: 8px; }
+        .terminal::-webkit-scrollbar-track { background: #111; border-radius: 4px;}
+        .terminal::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+        .terminal::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>🚀 B2B Cold Outreach</h1>
+            <div class="status-badge" id="statusBadge" onclick="checkConnection()">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Verificando...</span>
+            </div>
+        </header>
+
+        <main class="grid">
+            <div class="panel">
+                <h2>📋 Lista de Prospectos</h2>
+                <div class="form-group">
+                    <label for="prospectsInput">Formato: Número | Nombre | Nicho (Un prospecto por línea)</label>
+                    <textarea id="prospectsInput" placeholder="519999999 | Tienda XYZ | Ropa deportiva&#10;518888888 | Veterinaria Pelusa | Mascotas"></textarea>
+                </div>
+                <div class="actions">
+                    <button class="btn-start" id="btnStart" onclick="startCampaign()">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Iniciar Campaña
+                    </button>
+                    <button class="btn-stop" id="btnStop" onclick="stopCampaign()">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10h6v4H9z"></path></svg>
+                        Kill Switch
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>ℹ️ Instrucciones</h2>
+                <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">
+                    1. Verifica que la API de Evolution esté <strong>Conectada</strong> en la parte superior.<br>
+                    2. Pega tus prospectos respetando estrictamente el formato separado por barras verticales <code>|</code>.<br>
+                    3. Al iniciar, la IA generará un mensaje único para cada negocio.<br>
+                    4. El sistema aplicará un retraso aleatorio entre <strong>5 y 12 minutos</strong> entre mensajes para evitar baneos.<br>
+                    5. Si necesitas detener el envío inmediatamente, presiona el botón rojo <strong>Kill Switch</strong>.
+                </p>
+                <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); padding: 1rem; border-radius: 0.5rem;">
+                    <strong style="color: var(--primary);">Anti-Sleep:</strong> 
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+                        El endpoint <code>/ping</code> está disponible para usar con cron-job.org y mantener el servidor despierto.
+                    </p>
+                </div>
+            </div>
+
+            <div class="panel terminal-panel">
+                <h2>🖥️ Terminal en Vivo</h2>
+                <div class="terminal" id="terminal">
+                    <div class="log-line log-info"><span class="log-time">[Sistema]</span> Inicializando terminal...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const btnStart = document.getElementById('btnStart');
+        const btnStop = document.getElementById('btnStop');
+        const prospectsInput = document.getElementById('prospectsInput');
+
+        const evtSource = new EventSource('/events');
+        
+        evtSource.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            appendLog(data.message, data.type);
+            
+            // Si llega mensaje de fin, rehabilitamos boton de start
+            if (data.message.includes('Campaña finalizada') || data.message.includes('Ejecución abortada')) {
+                btnStart.disabled = false;
+            }
+        };
+
+        evtSource.onerror = function(err) {
+            console.error("SSE Error:", err);
+        };
+
+        function appendLog(message, type = 'default') {
+            const time = new Date().toLocaleTimeString('es-ES', { hour12: false });
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            
+            let colorClass = 'log-default';
+            if (type === 'success') colorClass = 'log-success';
+            else if (type === 'error') colorClass = 'log-error';
+            else if (type === 'info') colorClass = 'log-info';
+
+            line.innerHTML = `<span class="log-time">[${time}]</span> <span class="${colorClass}">${message}</span>`;
+            terminal.appendChild(line);
+            
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        async function checkConnection() {
+            statusText.textContent = "Verificando...";
+            statusDot.className = "status-dot";
+            
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                
+                if (data.connected) {
+                    statusDot.className = "status-dot connected";
+                    statusText.textContent = "API Conectada";
+                } else {
+                    statusDot.className = "status-dot disconnected";
+                    statusText.textContent = "Desconectado";
+                    appendLog("Error de conexión con Evolution API. Revisa tus credenciales.", "error");
+                }
+            } catch (error) {
+                statusDot.className = "status-dot disconnected";
+                statusText.textContent = "Error de Servidor";
+                console.error("Error checking connection:", error);
+            }
+        }
+
+        function parseProspects(text) {
+            const lines = text.split('\n').map(line => line.trim()).filter(line => line !== '');
+            const prospects = [];
+            
+            for (const line of lines) {
+                const parts = line.split('|').map(p => p.trim());
+                if (parts.length === 3) {
+                    prospects.push({
+                        telefono: parts[0],
+                        nombreTienda: parts[1],
+                        nicho: parts[2]
+                    });
+                } else {
+                    appendLog(`Línea inválida ignorada: "${line}". Debe tener formato Numero | Nombre | Nicho.`, "error");
+                }
+            }
+            return prospects;
+        }
+
+        async function startCampaign() {
+            const text = prospectsInput.value;
+            const prospects = parseProspects(text);
+
+            if (prospects.length === 0) {
+                alert("Por favor, ingresa al menos un prospecto válido.");
+                return;
+            }
+
+            btnStart.disabled = true;
+
+            try {
+                const response = await fetch('/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prospects })
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    appendLog(data.error || "Error al iniciar la campaña", "error");
+                    btnStart.disabled = false;
+                }
+            } catch (error) {
+                appendLog(`Error de red: ${error.message}`, "error");
+                btnStart.disabled = false;
+            }
+        }
+
+        async function stopCampaign() {
+            try {
+                const response = await fetch('/stop', { method: 'POST' });
+                const data = await response.json();
+            } catch (error) {
+                console.error("Error al activar kill switch:", error);
+            }
+        }
+        async function fetchState() {
+            try {
+                const response = await fetch('/state');
+                const data = await response.json();
+                
+                // Si hay prospectos guardados y el textarea está vacío, los restauramos
+                if (data.prospects && data.prospects.length > 0 && prospectsInput.value.trim() === '') {
+                    prospectsInput.value = data.prospects.map(p => `${p.telefono} | ${p.nombreTienda} | ${p.nicho}`).join('\n');
+                }
+                
+                // Si está corriendo, bloqueamos el botón
+                if (data.isRunning) {
+                    btnStart.disabled = true;
+                }
+                
+                // Restauramos el historial de la terminal si existe
+                if (data.logs && data.logs.length > 0) {
+                    terminal.innerHTML = ''; // Limpiamos "Inicializando terminal..."
+                    data.logs.forEach(log => appendLog(log.message, log.type));
+                }
+            } catch (error) {
+                console.error("Error fetching state:", error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkConnection();
+            fetchState();
+        });
+    </script>
+</body>
+</html>
