@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Conexión de WhatsApp</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-container {
+            max-width: 600px;
+            margin: 50px auto;
+            text-align: center;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        #qr-container {
+            margin: 30px 0;
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #qr-image {
+            max-width: 300px;
+        }
+        .warning-box {
+            background-color: rgba(220, 38, 38, 0.1);
+            border-left: 4px solid var(--danger-color);
+            padding: 15px;
+            margin-top: 30px;
+            text-align: left;
+            font-size: 14px;
+        }
+        #instance-name-display {
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 4px;
+            color: var(--primary-color);
+            user-select: all;
+            cursor: pointer;
+        }
+        .btn-refresh {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            margin-top: 10px;
+        }
+        .btn-refresh:hover {
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h1>Conexión Segura (Anti-Webhooks)</h1>
+        <p>Usa este panel para crear una instancia 100% aislada de tu otro programa.</p>
+        
+        <button id="btn-create" class="btn" onclick="createInstance()">Crear Nueva Instancia Limpia</button>
+
+        <div id="loading" style="display: none; margin-top: 20px; color: var(--text-muted);">Cargando...</div>
+
+        <div id="qr-container">
+            <img id="qr-image" src="" alt="Código QR de WhatsApp">
+            <button class="btn btn-refresh" onclick="fetchQR()">Actualizar QR</button>
+        </div>
+
+        <div id="success-box" class="warning-box" style="display: none;">
+            <h3>⚠️ IMPORTANTE: Paso Final</h3>
+            <p>1. Escanea el código QR de arriba con el WhatsApp de tu celular.</p>
+            <p>2. Copia este nuevo ID de instancia:</p>
+            <p><strong id="instance-name-display"></strong></p>
+            <p>3. Ve a Render.com > Environment > cambia el valor de <code>INSTANCE_NAME</code> por el ID de arriba y guarda.</p>
+            <p>4. Una vez Render se reinicie, vuelve a la <a href="/" style="color: var(--primary-color);">página principal</a> y disfruta.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentInstance = null;
+
+        async function createInstance() {
+            document.getElementById('btn-create').disabled = true;
+            document.getElementById('loading').style.display = 'block';
+            
+            try {
+                const res = await fetch('/api/admin/create-instance', { method: 'POST' });
+                const data = await res.json();
+                
+                if (data.success) {
+                    currentInstance = data.instanceName;
+                    document.getElementById('instance-name-display').innerText = currentInstance;
+                    document.getElementById('success-box').style.display = 'block';
+                    fetchQR();
+                } else {
+                    alert("Error: " + JSON.stringify(data.error));
+                    document.getElementById('btn-create').disabled = false;
+                }
+            } catch (err) {
+                alert("Error de red: " + err.message);
+                document.getElementById('btn-create').disabled = false;
+            }
+        }
+
+        async function fetchQR() {
+            if (!currentInstance) return;
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('qr-container').style.display = 'none';
+
+            try {
+                const res = await fetch('/api/admin/connect/' + currentInstance);
+                const data = await res.json();
+                
+                if (data.success && data.base64) {
+                    document.getElementById('qr-image').src = data.base64;
+                    document.getElementById('qr-container').style.display = 'block';
+                } else {
+                    alert("No se pudo obtener el QR. ¿Tal vez ya está conectado?");
+                }
+            } catch (err) {
+                alert("Error de red: " + err.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

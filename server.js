@@ -165,6 +165,42 @@ app.get('/status', async (req, res) => {
     }
 });
 
+// --- ADMIN ENDPOINTS (Para gestionar la instancia de Evolution API sin Velion) ---
+app.post('/api/admin/create-instance', async (req, res) => {
+    try {
+        const newInstanceName = 'bot_prospeccion_' + Date.now();
+        const url = `${process.env.EVOLUTION_API_URL}/instance/create`;
+        const headers = { 
+            'apikey': process.env.EVOLUTION_API_KEY,
+            'Content-Type': 'application/json'
+        };
+        const body = {
+            instanceName: newInstanceName,
+            qrcode: true,
+            integration: "WHATSAPP-BAILEYS"
+        };
+        
+        // Crear instancia
+        await axios.post(url, body, { headers });
+        
+        res.json({ success: true, instanceName: newInstanceName });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.response?.data || error.message });
+    }
+});
+
+app.get('/api/admin/connect/:instance', async (req, res) => {
+    try {
+        const url = `${process.env.EVOLUTION_API_URL}/instance/connect/${req.params.instance}`;
+        const headers = { 'apikey': process.env.EVOLUTION_API_KEY };
+        const response = await axios.get(url, { headers });
+        res.json({ success: true, base64: response.data?.base64 });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.response?.data || error.message });
+    }
+});
+// -------------------------------------------------------------------------------
+
 // Endpoint Kill Switch
 app.post('/stop', (req, res) => {
     killSwitch = true;
